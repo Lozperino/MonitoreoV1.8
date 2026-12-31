@@ -1,0 +1,33 @@
+INSTALACION EN ANDROID (3 FORMAS — DE LA MAS RAPIDA AL APK INSTALABLE)
+=======================================================================
+
+OPCION 1 — RECOMENDADA (15 segundos, sin compilar y se actualiza sola)
+----------------------------------------------------------------------
+Tu app web en Netlify ya es una PWA instalable con modo 100% sin internet:
+1. Abre tu URL de Netlify en Google Chrome desde cualquier celular Android.
+2. Toca el menu de tres puntos (arriba a la derecha) -> "Instalar aplicacion"
+   (o "Agregar a la pantalla principal").
+3. Queda instalada como app en pantalla completa, con su icono en el telefono,
+   GPS y guardado offline en campo. Cada vez que actualices Netlify, todos los
+   telefonos reciben la mejora automaticamente sin reinstalar nada.
+
+OPCION 2 — GENERAR .APK DIRECTO DESDE TU URL EN 1 MINUTO (SIN ANDROID STUDIO)
+-----------------------------------------------------------------------------
+Si necesitas un archivo .apk para instalar manualmente o enviar por WhatsApp:
+1. Entra en https://www.pwabuilder.com desde tu computadora.
+2. Pega tu URL de Netlify (ej. https://plagas-sunfruit.netlify.app) y da clic en Start.
+3. Clic en "Package for stores" -> Android -> Generate Package.
+4. Descarga el ZIP que incluye el archivo .apk listo para instalar en Android.
+
+OPCION 3 — COMPILAR .APK NATIVO CON CAPACITOR (ESTE PROYECTO v1.7)
+------------------------------------------------------------------
+A) En la nube gratis (GitHub Actions, sin instalar Android Studio):
+   1. Sube esta carpeta a un repositorio en GitHub.
+   2. Ve a la pestana "Actions" -> ejecuta el flujo "Build Android APK".
+   3. Descarga el archivo app-debug.apk en la seccion Artifacts.
+
+B) En tu computadora (con Node.js + Android Studio):
+   npm install
+   npx cap add android
+   npx cap sync android
+   npx cap open android   (Build -> Build APK(s))

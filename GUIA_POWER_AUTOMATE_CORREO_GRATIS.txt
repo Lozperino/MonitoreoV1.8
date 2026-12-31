@@ -1,0 +1,59 @@
+GUIA PASO A PASO — FLUJO ESTANDAR GRATUITO DE POWER AUTOMATE (CORREO -> SHAREPOINT)
+====================================================================================
+100% GRATUITO · INCLUIDO EN MICROSOFT 365 ESTANDAR · CERO LICENCIAS PREMIUM
+
+Este flujo escucha los correos enviados desde la app movil con asunto "MIPE-SUNFRUIT"
+e inserta automaticamente cada captura en la lista SharePoint "Monitoreo_MIPE" sin duplicados.
+
+PASO 1 — CREAR FLUJO EN POWER AUTOMATE
+  1. Abre https://make.powerautomate.com con tu cuenta de Microsoft 365.
+  2. Menu izquierdo -> "Crear" -> "Flujo de nube automatizado".
+  3. Nombre: MIPE_Correo_a_SharePoint_SunFruit
+  4. Disparador: "Cuando llega un nuevo correo electronico (V3)" (Office 365 Outlook — Estandar).
+  5. En "Mostrar todas las opciones" del disparador configura:
+     - Filtro de asunto (Subject Filter): MIPE-SUNFRUIT
+
+PASO 2 — CONVERTIR CUERPO HTML A TEXTO PLANO (Conector Estandar)
+  1. Clic en "+" -> Agregar accion -> busca "Html to text" (Conversion de contenido / Content Conversion).
+  2. En "Contenido" selecciona contenido dinamico: "Cuerpo" (Body) del disparador.
+
+PASO 3 — EXTRAER EL ARREGLO JSON DE CAPTURAS (Conector Integrado Gratis)
+  1. Clic en "+" -> Agregar accion -> busca "Redactar" (Compose).
+  2. En "Entradas" (Inputs) pega esta expresion exacta (en la pestana Expresion):
+     json(first(split(last(split(outputs('Html_to_text')?['body'], '---MIPE_JSON_START---')), '---MIPE_JSON_END---')))
+
+PASO 4 — INSERTAR EN SHAREPOINT SIN DUPLICADOS (Conector Estandar)
+  1. Clic en "+" -> Agregar accion -> "Aplicar a cada uno" (Apply to each).
+     - Selecciona la salida de "Redactar" (Compose).
+  2. Dentro del ciclo, agrega "Obtener elementos" (SharePoint — Get items):
+     - Direccion del sitio: https://riograndeokra.sharepoint.com
+     - Nombre de la lista: Monitoreo_MIPE
+     - Consulta de filtro (Filter Query): SyncKey eq '@{items('Apply_to_each')?['SyncKey']}'
+     (Nota: si tu interfaz esta en espanol, cambia 'Apply_to_each' por 'Aplicar_a_cada_uno').
+  3. Debajo, agrega una "Condicion" (Condition):
+     - Izquierda (Expresion): length(outputs('Obtener_elementos')?['body/value'])
+     - Operador: es igual a (is equal to)
+     - Derecha: 0
+  4. En la rama "Si es verdadero (True)", agrega "Crear elemento" (SharePoint — Create item):
+     - Direccion del sitio: https://riograndeokra.sharepoint.com
+     - Nombre de la lista: Monitoreo_MIPE
+     - Mapea cada campo con la expresion items('Apply_to_each')?['NombreCampo']:
+       * Title         -> items('Apply_to_each')?['SyncKey']
+       * Fecha         -> items('Apply_to_each')?['Fecha']
+       * Modulo        -> items('Apply_to_each')?['Modulo']
+       * Etapa         -> items('Apply_to_each')?['Etapa']
+       * Problema      -> items('Apply_to_each')?['Problema']
+       * Conteo        -> items('Apply_to_each')?['Conteo']
+       * Muestras      -> items('Apply_to_each')?['Muestras']
+       * Observaciones -> items('Apply_to_each')?['Observaciones']
+       * Promedio      -> items('Apply_to_each')?['Promedio']
+       * NivelRiesgo   -> items('Apply_to_each')?['NivelRiesgo']
+       * ScoreMapa     -> items('Apply_to_each')?['ScoreMapa']
+       * SemanaISO     -> items('Apply_to_each')?['SemanaISO']
+       * SyncKey       -> items('Apply_to_each')?['SyncKey']
+
+PASO 5 — GUARDAR Y PROBAR
+  1. Clic en "Guardar" (veras 0 errores y 0 advertencias de licencia Premium).
+  2. En la app movil -> pestana "Ajustes" -> escribe tu correo M365 y guarda.
+  3. Haz una captura de prueba -> "Cola / Sync" -> "Enviar por Correo (Auto SharePoint)" -> Enviar.
+  4. En menos de 1 minuto aparecera automaticamente en el mapa de Monitoreo Plagas en SharePoint.

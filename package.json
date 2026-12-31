@@ -1,0 +1,17 @@
+{
+  "name": "sunfruit-mipe-campo",
+  "version": "1.8.0",
+  "description": "App movil Offline-First (PWA iPhone + APK Android) de Monitoreo MIPE SunFruit",
+  "scripts": {
+    "android:init": "npx cap add android && npx cap sync android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
